@@ -2,318 +2,862 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>RT Daily Log</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RT Daily Log | Respiratory Therapy</title>
 
-  <style>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+/* =================================
+   SUPABASE CONFIGURATION
+================================= */
+
+const SUPABASE_URL = "https://hzpysoebdqtmtrstodcq.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cHlzb2ViZHF0bXRyc3RvZGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4NDU0NDQsImV4cCI6MjA3OTQyMTQ0NH0.DG7UfBGC7Af12C09W31ayKDf6y-FB3ADOOqKrAjEAJw";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* =================================
+   ELEMENTS AND HELPERS
+================================= */
+
+const form = document.getElementById("rtForm");
+const submitBtn = document.getElementById("submitBtn");
+const statusBox = document.getElementById("status");
+const whatsappLink = document.getElementById("whatsappLink");
+
+const value = id => document.getElementById(id).value.trim();
+
+const number = id => {
+    const n = Number(value(id) || 0);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+};
+
+function showStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
+}
+
+/* Set today's date using local date */
+const today = new Date();
+const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+].join("-");
+
+document.getElementById("date").value = localDate;
+
+/* =================================
+   SUBMIT RT LOG
+================================= */
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const date = value("date");
+    const rtName = value("rt_name");
+
+    if (!date || !rtName) {
+        showStatus("Please enter the date and RT name.", "error");
+        return;
+    }
+
+    if (SUPABASE_KEY === "YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY") {
+        showStatus("Please configure your Supabase public key first.", "error");
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saving Log...";
+    whatsappLink.style.display = "none";
+    showStatus("Saving your RT daily log...", "loading");
+
+    /* =================================
+       DATABASE ENTRY
+       Column names match rt_logs table
+    ================================= */
+
+    const entry = {
+        date: date,
+        unit: value("unit"),
+        shift: value("shift"),
+        rt_name: rtName,
+
+        // Procedures
+        intubation: number("intubation"),
+        extubation: number("extubation"),
+        reintubation: number("reintubation"),
+        ventilated_transports: number("transport_ventilated"),
+        NIV_transports: number("transport_NIV_ventilator"),
+        bronchoscopies_assisted: number("bronchoscopy_assisted"),
+        tracheostomy_assisted: number("tracheostomy_assisted"),
+
+        // Airway management
+        et_tube_change: number("et_tube_change"),
+        et_tube_change_reason: value("et_tube_change_reason"),
+        tt_tube_change: number("tt_tube_change"),
+        tt_tube_change_reason: value("tt_tube_change_reason"),
+
+        // Respiratory support
+        code_participation: number("code_participation"),
+        ventilator_initiation: number("ventilator_initiation"),
+        hfnc_initiation: number("hfnc_initiation"),
+        niv_initiation: number("ventilator_niv_initiation"),
+
+        // Patient care
+        bronchial_hygiene: number("bronchial_hygiene"),
+        dta_culture: number("dta_culture"),
+        prone: number("prone"),
+        supine: number("supine"),
+
+        // Total cases
+        total_intubated: number("total_intubated"),
+        total_trach_cases: number("total_trach_cases"),
+        total_ecmo_cases: number("total_ecmo_cases"),
+
+        notes: value("notes"),
+        created_at: new Date().toISOString()
+    };
+
+    try {
+        const { error } = await supabase
+            .from("rt_logs")
+            .insert([entry]);
+
+        if (error) throw error;
+
+        showStatus("✓ RT Daily Log saved successfully!", "success");
+
+        /* =================================
+           WHATSAPP MESSAGE
+        ================================= */
+
+        const msg = `
+*RT DAILY LOG*
+
+Date: ${entry.date}
+RT Name: ${entry.rt_name}
+Unit: ${entry.unit}
+Shift: ${entry.shift}
+
+*PROCEDURES*
+Intubation: ${entry.intubation}
+Extubation: ${entry.extubation}
+Reintubation: ${entry.reintubation}
+Ventilated Transport: ${entry.ventilated_transports}
+NIV Transport: ${entry.NIV_transports}
+Bronchoscopy Assisted: ${entry.bronchoscopies_assisted}
+Tracheostomy Assisted: ${entry.tracheostomy_assisted}
+
+*AIRWAY MANAGEMENT*
+ET Tube Change: ${entry.et_tube_change}
+ET Tube Reason: ${entry.et_tube_change_reason || "-"}
+TT Tube Change: ${entry.tt_tube_change}
+TT Tube Reason: ${entry.tt_tube_change_reason || "-"}
+
+*RESPIRATORY SUPPORT*
+Code Participation: ${entry.code_participation}
+Ventilator Initiation: ${entry.ventilator_initiation}
+HFNC Initiation: ${entry.hfnc_initiation}
+NIV Initiation: ${entry.niv_initiation}
+
+*PATIENT CARE*
+Bronchial Hygiene: ${entry.bronchial_hygiene}
+DTA Culture: ${entry.dta_culture}
+Prone: ${entry.prone}
+Supine: ${entry.supine}
+
+*TOTAL CASES*
+Total Intubated: ${entry.total_intubated}
+Total Trach Cases: ${entry.total_trach_cases}
+Total ECMO Cases: ${entry.total_ecmo_cases}
+
+*NOTES*
+${entry.notes || "-"}
+        `.trim();
+
+        whatsappLink.href =
+            "https://wa.me/?text=" + encodeURIComponent(msg);
+
+        whatsappLink.style.display = "flex";
+
+        submitBtn.textContent = "Log Saved Successfully";
+
+        /* Prevent accidental duplicate submission */
+        form.dataset.saved = "true";
+
+    } catch (error) {
+        console.error("RT Log Error:", error);
+
+        showStatus(
+            "Error saving RT Log: " + error.message,
+            "error"
+        );
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit RT Daily Log";
+    }
+});
+
+/* Reset form for a new log */
+document.getElementById("resetBtn").addEventListener("click", () => {
+    form.reset();
+    document.getElementById("date").value = localDate;
+    form.dataset.saved = "false";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit RT Daily Log";
+    whatsappLink.style.display = "none";
+    statusBox.textContent = "";
+    statusBox.className = "status";
+});
+
+/* Prevent accidental repeat submission after success */
+form.addEventListener("input", () => {
+    if (form.dataset.saved === "true") {
+        form.dataset.saved = "false";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit RT Daily Log";
+        whatsappLink.style.display = "none";
+        statusBox.textContent = "Form changed. Submit again to save the updated log.";
+        statusBox.className = "status loading";
+    }
+});
+</script>
+
+<style>
+:root {
+    --navy: #102b46;
+    --blue: #164e75;
+    --teal: #0d9488;
+    --teal-light: #e6f7f5;
+    --background: #f3f6fa;
+    --white: #ffffff;
+    --text: #263747;
+    --muted: #718096;
+    --border: #dce5ed;
+    --danger: #b42318;
+    --success: #087443;
+    --shadow: 0 8px 30px rgba(16,43,70,.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 28px 16px 50px;
+    background: var(--background);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(120deg, #102b46, #175b77);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-icon {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    font-size: 26px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 750;
+}
+
+.header p {
+    margin: 7px 0 0;
+    color: #c8e3ed;
+    font-size: 13px;
+}
+
+.header-tag {
+    padding: 8px 13px;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.intro {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.section-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    background: var(--teal-light);
+    color: var(--teal);
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--navy);
+}
+
+.section-heading p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 19px;
+}
+
+.field {
+    min-width: 0;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 7px;
+    color: #34495e;
+}
+
+.required {
+    color: #dc4545;
+}
+
+input, select, textarea {
+    width: 100%;
+    min-height: 45px;
+    border: 1px solid var(--border);
+    background: #fbfcfe;
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: .2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--teal);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(13,148,136,.11);
+}
+
+input[type="number"] {
+    font-weight: 600;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.hint {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 170px;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button, .whatsapp {
+    border: 0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .2s ease;
+}
+
+.submit-btn {
+    background: linear-gradient(120deg, #0d9488, #087e78);
+    color: white;
+    box-shadow: 0 5px 14px rgba(13,148,136,.2);
+}
+
+.submit-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.reset-btn {
+    background: #edf1f5;
+    color: #45576a;
+}
+
+.status {
+    margin-top: 18px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status.success {
+    padding: 13px;
+    color: var(--success);
+    background: #e8f7ef;
+    border-radius: 9px;
+}
+
+.status.error {
+    padding: 13px;
+    color: var(--danger);
+    background: #fff0ee;
+    border-radius: 9px;
+}
+
+.status.loading {
+    padding: 13px;
+    color: #175b77;
+    background: #edf6fb;
+    border-radius: 9px;
+}
+
+.whatsapp {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    background: #e6f7ed;
+    color: #087443;
+    text-decoration: none;
+}
+
+.whatsapp:hover {
+    background: #d5f1e0;
+}
+
+.footer {
+    text-align: center;
+    color: #8996a4;
+    font-size: 11px;
+    margin-top: 25px;
+}
+
+@media(max-width: 650px) {
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f9;
-      margin: 0;
-      padding: 20px;
+        padding: 14px 10px 35px;
     }
 
-    .form {
-      max-width: 700px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-sizing: border-box;
+    .header {
+        padding: 22px 18px;
+        border-radius: 14px;
     }
 
-    input, select, textarea {
-      width: 100%;
-      margin: 6px 0;
-      padding: 10px;
-      box-sizing: border-box;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 15px;
+    .header h1 {
+        font-size: 21px;
     }
 
-    textarea {
-      min-height: 90px;
-      resize: vertical;
+    .header-tag {
+        display: none;
     }
 
-    h2, h3 {
-      color: #183b56;
+    .card {
+        padding: 19px 15px;
     }
 
-    button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      background: #087f5b;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      cursor: pointer;
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
     }
 
-    button:disabled {
-      background: #999;
-      cursor: not-allowed;
+    .field.full {
+        grid-column: auto;
     }
 
-    #whatsappLink {
-      display: none;
-      margin-top: 15px;
-      padding: 12px;
-      background: #e7f8ed;
-      color: #087f5b;
-      text-align: center;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: bold;
+    .actions {
+        grid-template-columns: 1fr;
     }
-
-    #status {
-      margin-top: 12px;
-      font-weight: bold;
-    }
-  </style>
+}
+</style>
 </head>
 
 <body>
 
-<div class="form">
+<div class="container">
 
-  <h2>RT Daily Log</h2>
+    <header class="header">
+        <div class="header-top">
+            <div class="brand">
+                <div class="brand-icon">🫁</div>
+                <div>
+                    <h1>RT Daily Log</h1>
+                    <p>Respiratory Therapy Department</p>
+                </div>
+            </div>
+            <div class="header-tag">CLINICAL RECORD</div>
+        </div>
+    </header>
 
-  <input type="date" id="date" required>
+    <p class="intro">
+        Record your daily respiratory therapy activities accurately.
+        All numerical fields default to zero.
+    </p>
 
-  <select id="unit">
-    <option value="MICU">MICU</option>
-    <option value="CCU">CCU</option>
-    <option value="1st AITU">1st AITU</option>
-    <option value="2nd AITU">2nd AITU</option>
-    <option value="4th AITU">4th AITU</option>
-  </select>
+    <form id="rtForm" autocomplete="off">
 
-  <select id="shift">
-    <option value="Day">Day</option>
-    <option value="Night">Night</option>
-  </select>
+        <!-- SHIFT INFORMATION -->
 
-  <input id="rt_name" placeholder="RT Name" required>
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">📋</div>
+                <div>
+                    <h2>Shift Information</h2>
+                    <p>Enter your duty details</p>
+                </div>
+            </div>
 
-  <h3>Procedures</h3>
+            <div class="grid">
 
-  <input type="number" min="0" id="intubation" placeholder="Intubation">
-  <input type="number" min="0" id="extubation" placeholder="Extubation">
-  <input type="number" min="0" id="reintubation" placeholder="Reintubation">
+                <div class="field">
+                    <label>Date <span class="required">*</span></label>
+                    <input type="date" id="date" required>
+                </div>
 
-  <input type="number" min="0" id="transport_ventilated" placeholder="Ventilated Transport">
-  <input type="number" min="0" id="transport_NIV_ventilator" placeholder="Ventilator NIV Transport">
-  <input type="number" min="0" id="bronchoscopy_assisted" placeholder="Bronchoscopy Assisted">
-  <input type="number" min="0" id="tracheostomy_assisted" placeholder="Tracheostomy Assisted">
+                <div class="field">
+                    <label>RT Name <span class="required">*</span></label>
+                    <input type="text" id="rt_name"
+                           placeholder="Enter RT name" required>
+                </div>
 
-  <input type="number" min="0" id="et_tube_change" placeholder="ET Tube Change">
-  <input id="et_tube_change_reason" placeholder="ET Tube Reason">
+                <div class="field">
+                    <label>Clinical Unit</label>
+                    <select id="unit">
+                        <option value="MICU">MICU</option>
+                        <option value="CCU">CCU</option>
+                        <option value="1st AITU">1st AITU</option>
+                        <option value="2nd AITU">2nd AITU</option>
+                        <option value="4th AITU">4th AITU</option>
+                    </select>
+                </div>
 
-  <input type="number" min="0" id="tt_tube_change" placeholder="TT Tube Change">
-  <input id="tt_tube_change_reason" placeholder="TT Tube Reason">
+                <div class="field">
+                    <label>Duty Shift</label>
+                    <select id="shift">
+                        <option value="Day">Day Shift</option>
+                        <option value="Night">Night Shift</option>
+                    </select>
+                </div>
 
-  <input type="number" min="0" id="code_participation" placeholder="Code Participation">
+            </div>
+        </section>
 
-  <input type="number" min="0" id="ventilator_initiation" placeholder="Ventilator Initiation">
-  <input type="number" min="0" id="hfnc_initiation" placeholder="HFNC Initiation">
-  <input type="number" min="0" id="ventilator_niv_initiation" placeholder="Ventilator NIV Initiation">
+        <!-- PROCEDURES -->
 
-  <h3>Care and Management</h3>
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">🩺</div>
+                <div>
+                    <h2>Procedures & Interventions</h2>
+                    <p>Record procedures performed during the shift</p>
+                </div>
+            </div>
 
-  <input type="number" min="0" id="bronchial_hygiene_(chest_physiotherapy)" placeholder="Bronchial Hygiene (Chest Physiotherapy)">
-  <input type="number" min="0" id="dta_culture" placeholder="DTA Culture">
+            <div class="grid">
 
-  <input type="number" min="0" id="prone" placeholder="Prone">
-  <input type="number" min="0" id="supine" placeholder="Supine">
+                <div class="field">
+                    <label>Intubation</label>
+                    <input type="number" min="0" step="1" id="intubation" value="0">
+                </div>
 
-  <h3>Total Cases</h3>
+                <div class="field">
+                    <label>Extubation</label>
+                    <input type="number" min="0" step="1" id="extubation" value="0">
+                </div>
 
-  <input type="number" min="0" id="total_intubated" placeholder="Total Intubated">
-  <input type="number" min="0" id="total_trach_cases" placeholder="Total Trach Cases">
-  <input type="number" min="0" id="total_ecmo_cases" placeholder="Total ECMO Cases">
+                <div class="field">
+                    <label>Reintubation</label>
+                    <input type="number" min="0" step="1" id="reintubation" value="0">
+                </div>
 
-  <h3>Notes</h3>
+                <div class="field">
+                    <label>Ventilated Transport</label>
+                    <input type="number" min="0" step="1" id="transport_ventilated" value="0">
+                </div>
 
-  <textarea id="notes" placeholder="Notes"></textarea>
+                <div class="field">
+                    <label>NIV Transport</label>
+                    <input type="number" min="0" step="1" id="transport_NIV_ventilator" value="0">
+                </div>
 
-  <button type="button" id="submitBtn">Submit Log</button>
+                <div class="field">
+                    <label>Bronchoscopy Assisted</label>
+                    <input type="number" min="0" step="1" id="bronchoscopy_assisted" value="0">
+                </div>
 
-  <p id="status"></p>
+                <div class="field">
+                    <label>Tracheostomy Assisted</label>
+                    <input type="number" min="0" step="1" id="tracheostomy_assisted" value="0">
+                </div>
 
-  <a id="whatsappLink" href="#" target="_blank" rel="noopener">
-    Share Log on WhatsApp
-  </a>
+            </div>
+        </section>
+
+        <!-- AIRWAY MANAGEMENT -->
+
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">🫁</div>
+                <div>
+                    <h2>Airway Management</h2>
+                    <p>Tube changes and related details</p>
+                </div>
+            </div>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label>ET Tube Change</label>
+                    <input type="number" min="0" step="1" id="et_tube_change" value="0">
+                </div>
+
+                <div class="field">
+                    <label>ET Tube Change Reason</label>
+                    <input type="text" id="et_tube_change_reason"
+                           placeholder="Enter reason">
+                </div>
+
+                <div class="field">
+                    <label>TT Tube Change</label>
+                    <input type="number" min="0" step="1" id="tt_tube_change" value="0">
+                </div>
+
+                <div class="field">
+                    <label>TT Tube Change Reason</label>
+                    <input type="text" id="tt_tube_change_reason"
+                           placeholder="Enter reason">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RESPIRATORY SUPPORT -->
+
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">⚕️</div>
+                <div>
+                    <h2>Respiratory Support</h2>
+                    <p>Ventilation and respiratory support initiation</p>
+                </div>
+            </div>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label>Code Participation</label>
+                    <input type="number" min="0" step="1" id="code_participation" value="0">
+                </div>
+
+                <div class="field">
+                    <label>Ventilator Initiation</label>
+                    <input type="number" min="0" step="1" id="ventilator_initiation" value="0">
+                </div>
+
+                <div class="field">
+                    <label>HFNC Initiation</label>
+                    <input type="number" min="0" step="1" id="hfnc_initiation" value="0">
+                </div>
+
+                <div class="field">
+                    <label>NIV Initiation</label>
+                    <input type="number" min="0" step="1" id="ventilator_niv_initiation" value="0">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PATIENT CARE -->
+
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">💙</div>
+                <div>
+                    <h2>Patient Care & Management</h2>
+                    <p>Record respiratory care activities</p>
+                </div>
+            </div>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label>Bronchial Hygiene / Chest Physiotherapy</label>
+                    <input type="number" min="0" step="1" id="bronchial_hygiene" value="0">
+                </div>
+
+                <div class="field">
+                    <label>DTA Culture</label>
+                    <input type="number" min="0" step="1" id="dta_culture" value="0">
+                </div>
+
+                <div class="field">
+                    <label>Prone Positioning</label>
+                    <input type="number" min="0" step="1" id="prone" value="0">
+                </div>
+
+                <div class="field">
+                    <label>Supine Positioning</label>
+                    <input type="number" min="0" step="1" id="supine" value="0">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TOTAL CASES -->
+
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">📊</div>
+                <div>
+                    <h2>Total Cases</h2>
+                    <p>Enter the total case count for the shift</p>
+                </div>
+            </div>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label>Total Intubated</label>
+                    <input type="number" min="0" step="1" id="total_intubated" value="0">
+                </div>
+
+                <div class="field">
+                    <label>Total Tracheostomy Cases</label>
+                    <input type="number" min="0" step="1" id="total_trach_cases" value="0">
+                </div>
+
+                <div class="field">
+                    <label>Total ECMO Cases</label>
+                    <input type="number" min="0" step="1" id="total_ecmo_cases" value="0">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- NOTES -->
+
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon">📝</div>
+                <div>
+                    <h2>Additional Notes</h2>
+                    <p>Important shift observations or remarks</p>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Notes</label>
+                <textarea id="notes"
+                    placeholder="Enter additional notes or important observations..."></textarea>
+            </div>
+        </section>
+
+        <!-- SUBMISSION -->
+
+        <section class="card">
+
+            <div class="actions">
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Submit RT Daily Log
+                </button>
+
+                <button type="button" class="reset-btn" id="resetBtn">
+                    Reset Form
+                </button>
+            </div>
+
+            <div id="status" class="status" role="status"></div>
+
+            <a id="whatsappLink" class="whatsapp"
+               href="#" target="_blank" rel="noopener">
+                <span>🟢</span> Share Log on WhatsApp
+            </a>
+
+        </section>
+
+    </form>
+
+    <footer class="footer">
+        Respiratory Therapy Department · RT Daily Log System
+    </footer>
 
 </div>
-
-<script type="module">
-  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
-
-  const supabase = createClient(
-    "https://hzpysoebdqtmtrstodcq.supabase.co",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cHlzb2ViZHF0bXRyc3RvZGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4NDU0NDQsImV4cCI6MjA3OTQyMTQ0NH0.DG7UfBGC7Af12C09W31ayKDf6y-FB3ADOOqKrAjEAJw"
-  );
-
-  const getValue = (id) => {
-    return document.getElementById(id).value;
-  };
-
-  const getNumber = (id) => {
-    return Number(getValue(id) || 0);
-  };
-
-  const submitButton = document.getElementById("submitBtn");
-  const status = document.getElementById("status");
-  const whatsappLink = document.getElementById("whatsappLink");
-
-  submitButton.addEventListener("click", submitRTLog);
-
-  async function submitRTLog() {
-
-    const date = getValue("date");
-    const rtName = getValue("rt_name").trim();
-
-    if (!date) {
-      alert("Please select the date.");
-      return;
-    }
-
-    if (!rtName) {
-      alert("Please enter the RT name.");
-      return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
-    status.textContent = "Saving RT log...";
-    whatsappLink.style.display = "none";
-
-    const entry = {
-
-      date: date,
-      unit: getValue("unit"),
-      shift: getValue("shift"),
-      rt_name: rtName,
-
-      intubation: getNumber("intubation"),
-      extubation: getNumber("extubation"),
-      reintubation: getNumber("reintubation"),
-
-      ventilated_transports: getNumber("transport_ventilated"),
-      ventilator_NIV_transport: getNumber("transport_NIV_ventilator"),
-      bronchoscopies_assisted: getNumber("bronchoscopy_assisted"),
-      tracheostomy_assisted: getNumber("tracheostomy_assisted"),
-
-      et_tube_change: getNumber("et_tube_change"),
-      et_tube_change_reason: getValue("et_tube_change_reason"),
-
-      tt_tube_change: getNumber("tt_tube_change"),
-      tt_tube_change_reason: getValue("tt_tube_change_reason"),
-
-      code_participation: getNumber("code_participation"),
-
-      ventilator_initiation: getNumber("ventilator_initiation"),
-      hfnc_initiation: getNumber("hfnc_initiation"),
-      ventilator_niv_initiation: getNumber("ventilator_niv_initiation"),
-
-      "bronchial_hygiene_(Chest_Physiotherapy)": getNumber("bronchial_hygiene_(chest_physiotherapy)"),
-
-      dta_culture: getNumber("dta_culture"),
-
-      prone: getNumber("prone"),
-      supine: getNumber("supine"),
-
-      total_intubated: getNumber("total_intubated"),
-      total_trach_cases: getNumber("total_trach_cases"),
-      total_ecmo_cases: getNumber("total_ecmo_cases"),
-
-      notes: getValue("notes"),
-
-      created_at: new Date().toISOString()
-    };
-
-    try {
-
-      const { error } = await supabase
-        .from("rt_logs")
-        .insert([entry]);
-
-      if (error) {
-        throw error;
-      }
-
-      status.textContent = "Log saved successfully!";
-      alert("RT Log Saved Successfully!");
-
-      const msg =
-        "RT DAILY LOG\n\n" +
-
-        "Date: " + entry.date + "\n" +
-        "RT: " + entry.rt_name + "\n" +
-        "Unit: " + entry.unit + "\n" +
-        "Shift: " + entry.shift + "\n\n" +
-
-        "--- PROCEDURES ---\n" +
-        "Intubation: " + entry.intubation + "\n" +
-        "Extubation: " + entry.extubation + "\n" +
-        "Reintubation: " + entry.reintubation + "\n" +
-        "Ventilated Transport: " + entry.ventilated_transports + "\n" +
-        "Ventilator NIV Transport: " + entry.ventilator_NIV_transport + "\n" +
-        "Bronchoscopy Assisted: " + entry.bronchoscopies_assisted + "\n" +
-        "Tracheostomy Assisted: " + entry.tracheostomy_assisted + "\n\n" +
-
-        "--- TUBE MANAGEMENT ---\n" +
-        "ET Tube Change: " + entry.et_tube_change + "\n" +
-        "ET Tube Reason: " + entry.et_tube_change_reason + "\n" +
-        "TT Tube Change: " + entry.tt_tube_change + "\n" +
-        "TT Tube Reason: " + entry.tt_tube_change_reason + "\n\n" +
-
-        "--- SUPPORT ---\n" +
-        "Code Participation: " + entry.code_participation + "\n" +
-        "Ventilator Initiation: " + entry.ventilator_initiation + "\n" +
-        "HFNC Initiation: " + entry.hfnc_initiation + "\n" +
-        "Ventilator NIV Initiation: " + entry.ventilator_niv_initiation + "\n\n" +
-
-        "--- CARE ---\n" +
-        "Bronchial Hygiene (Chest Physiotherapy): " +
-        entry["bronchial_hygiene_(Chest_Physiotherapy)"] + "\n" +
-        "DTA Culture: " + entry.dta_culture + "\n" +
-        "Prone: " + entry.prone + "\n" +
-        "Supine: " + entry.supine + "\n\n" +
-
-        "--- TOTAL CASES ---\n" +
-        "Total Intubated: " + entry.total_intubated + "\n" +
-        "Total Trach Cases: " + entry.total_trach_cases + "\n" +
-        "Total ECMO Cases: " + entry.total_ecmo_cases + "\n\n" +
-
-        "Notes: " + entry.notes;
-
-      whatsappLink.href =
-        "https://wa.me/?text=" + encodeURIComponent(msg);
-
-      whatsappLink.style.display = "block";
-
-      submitButton.textContent = "Submitted";
-
-    } catch (error) {
-
-      console.error("RT Log Error:", error);
-
-      status.textContent = "Error: " + error.message;
-      alert("Error saving RT Log: " + error.message);
-
-      submitButton.disabled = false;
-      submitButton.textContent = "Submit Log";
-    }
-  }
-</script>
 
 </body>
 </html>
