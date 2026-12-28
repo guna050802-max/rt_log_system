@@ -594,6 +594,33 @@ $("checkForm").addEventListener("submit",async event=>{
 
     if(error) throw error;
 
+    // WHATSAPP CHECKLIST MESSAGE
+const message = `
+MACHINERY CHECKLIST
+
+Date: ${record.check_date}
+RT Name: ${record.rt_name}
+Unit: ${record.unit}
+Shift: ${record.shift}
+
+Handover Taken From: ${record.handover_taken_from}
+Handover Given To: ${record.handover_given_to}
+
+Ventilator: ${record.ventilator_present}/${record.ventilator_total}
+BiPAP: ${record.bipap_present}/${record.bipap_total}
+HFNC: ${record.hfnc_present}/${record.hfnc_total}
+Humidifier: ${record.humidifier_present}/${record.humidifier_total}
+Humidifier Cable: ${record.humidifier_cable_present}/${record.humidifier_cable_total}
+Aerogen: ${record.aerogen_present}/${record.aerogen_total}
+Aerogen Cable: ${record.aerogen_cable_present}/${record.aerogen_cable_total}
+Bronchoscopy: ${record.bronchoscopy_present}/${record.bronchoscopy_total}
+
+Notes: ${record.notes || "None"}
+`;
+
+const whatsappURL = "https://wa.me/?text=" + encodeURIComponent(message);
+
+window.location.href = whatsappURL;
     setMessage("userMessage","Machinery checklist submitted successfully.","success");
     $("checkForm").reset();
     $("checkDate").value = todayLocal();
