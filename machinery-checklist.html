@@ -1,0 +1,1250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>RT Machinery Checklist</title>
+
+<style>
+:root {
+    --primary: #1765d1;
+    --primary-dark: #104da8;
+    --navy: #142e50;
+    --bg: #f3f6fb;
+    --white: #ffffff;
+    --text: #1d304b;
+    --muted: #75849a;
+    --border: #e2e8f0;
+    --success: #087b55;
+    --danger: #c73535;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.sidebar {
+    width: 245px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--navy);
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.brand {
+    padding: 5px 12px 25px;
+    border-bottom: 1px solid #ffffff20;
+}
+
+.brand h2 {
+    font-size: 20px;
+    letter-spacing: .4px;
+}
+
+.brand p {
+    color: #aebed3;
+    font-size: 12px;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.menu-heading {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #8fa6c3;
+    margin: 27px 12px 12px;
+}
+
+.nav-link {
+    display: block;
+    text-decoration: none;
+    color: #d7e1ef;
+    padding: 13px 14px;
+    margin-bottom: 5px;
+    border-radius: 9px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.nav-link:hover {
+    background: #ffffff16;
+    color: white;
+}
+
+.nav-link.active {
+    background: #2467ba;
+    color: white;
+    font-weight: 700;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 12px 0;
+    border-top: 1px solid #ffffff20;
+    color: #9fb1c8;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.main {
+    margin-left: 245px;
+    padding: 35px 42px 55px;
+    max-width: 1600px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 27px;
+    color: var(--navy);
+    letter-spacing: -.5px;
+}
+
+.header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.header-tag {
+    background: #e6efff;
+    color: #1756b2;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.banner {
+    background: linear-gradient(115deg, #123967, #1b68c7);
+    color: white;
+    padding: 28px;
+    border-radius: 17px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 22px #174c8718;
+}
+
+.banner h2 {
+    font-size: 20px;
+    margin-bottom: 9px;
+}
+
+.banner p {
+    color: #dbeaff;
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 750px;
+}
+
+.section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 21px;
+    box-shadow: 0 3px 12px #142e5008;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.section-header h2 {
+    font-size: 17px;
+    color: var(--navy);
+}
+
+.section-header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.tag {
+    font-size: 10px;
+    font-weight: 750;
+    color: #b42318;
+    background: #fff0ee;
+    border-radius: 6px;
+    padding: 7px 10px;
+    white-space: nowrap;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #34445c;
+    margin-bottom: 9px;
+}
+
+.required {
+    color: var(--danger);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce4ed;
+    background: #fbfcfe;
+    color: var(--text);
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    transition: .2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px #1765d116;
+}
+
+.invalid {
+    border-color: var(--danger) !important;
+    background: #fffafa !important;
+}
+
+.handover-section {
+    background: #fffdf7;
+    border: 1.5px solid #e5bf6d;
+}
+
+.handover-section .section-header h2 {
+    color: #80520c;
+}
+
+.handover-section .field label {
+    color: #6f4b13;
+}
+
+.handover-notice {
+    background: #fff4d9;
+    color: #77500c;
+    border-left: 4px solid #d69b27;
+    padding: 13px 15px;
+    font-size: 12px;
+    line-height: 1.6;
+    border-radius: 6px;
+    margin-bottom: 21px;
+}
+
+.equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.equipment-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+    background: #ffffff;
+    transition: .2s;
+}
+
+.equipment-card:hover {
+    border-color: #a9c6f4;
+    box-shadow: 0 5px 15px #1765d10c;
+}
+
+.equipment-name {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--navy);
+    margin-bottom: 17px;
+}
+
+.count-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.count-grid label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.count-grid input {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 11px 8px;
+}
+
+.availability {
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid #edf0f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.availability-label {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.availability-value {
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.availability-value.error {
+    color: var(--danger);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 115px;
+    line-height: 1.6;
+}
+
+.message {
+    display: none;
+    padding: 14px 16px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.message.success {
+    display: block;
+    background: #eaf8f1;
+    border: 1px solid #b5e2ca;
+    color: #087449;
+}
+
+.message.error {
+    display: block;
+    background: #fff0ee;
+    border: 1px solid #efc1bc;
+    color: #a52b21;
+}
+
+.submit-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 23px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.submit-info h3 {
+    font-size: 14px;
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.submit-info p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.submit-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 15px 24px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-width: 230px;
+    transition: .2s;
+}
+
+.submit-btn:hover {
+    background: var(--primary-dark);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.footer {
+    text-align: center;
+    color: #95a2b4;
+    font-size: 11px;
+    padding: 25px 0 0;
+}
+
+@media(max-width: 900px) {
+    .sidebar {
+        width: 205px;
+    }
+
+    .main {
+        margin-left: 205px;
+        padding: 28px 22px;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 17px;
+    }
+
+    .brand {
+        padding: 0 5px 13px;
+    }
+
+    .menu-heading, .sidebar-footer {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+        padding-top: 12px;
+    }
+
+    .nav-link {
+        white-space: nowrap;
+        margin: 0;
+        font-size: 11px;
+        padding: 10px 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 22px 14px 35px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .header p {
+        font-size: 12px;
+    }
+
+    .header-tag {
+        font-size: 9px;
+        padding: 7px 9px;
+    }
+
+    .banner {
+        padding: 21px;
+    }
+
+    .section {
+        padding: 18px 15px;
+    }
+
+    .form-grid, .equipment-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .submit-area {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .submit-btn {
+        width: 100%;
+        min-width: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <h2>RT LOG SYSTEM</h2>
+        <p>Department of Respiratory Therapy</p>
+    </div>
+
+    <div class="menu-heading">MAIN MENU</div>
+
+    <nav>
+        <a class="nav-link" href="home.html">Home</a>
+        <a class="nav-link" href="dashboard.html">Dashboard</a>
+        <a class="nav-link" href="rtlog.html">RT Log</a>
+        <a class="nav-link active" href="machinery-checklist.html">Machinery Checklist</a>
+        <a class="nav-link" href="admin.html">Admin</a>
+        <a class="nav-link" href="#" id="logoutBtn">Logout</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Respiratory Therapy Department<br>
+        Equipment Monitoring System
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="header">
+        <div>
+            <h1>Machinery Checklist</h1>
+            <p>Shift-wise equipment availability and handover monitoring.</p>
+        </div>
+        <div class="header-tag">CCU / MICU</div>
+    </header>
+
+    <section class="banner">
+        <h2>Equipment Availability & Shift Monitoring</h2>
+        <p>
+            Complete the machinery checklist for your assigned unit and shift.
+            Record the equipment counts accurately and document the staff handover
+            before submitting.
+        </p>
+    </section>
+
+    <div id="messageBox" class="message" role="alert"></div>
+
+    <form id="machineryForm" novalidate>
+
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Shift Information</h2>
+                    <p>Enter your shift and department details.</p>
+                </div>
+                <span class="tag">REQUIRED</span>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="checkDate">Checklist Date <span class="required">*</span></label>
+                    <input type="date" id="checkDate" required>
+                </div>
+
+                <div class="field">
+                    <label for="rtName">RT Name <span class="required">*</span></label>
+                    <input type="text" id="rtName" placeholder="Enter your name" maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label for="unit">Unit <span class="required">*</span></label>
+                    <select id="unit" required>
+                        <option value="">Select Unit</option>
+                        <option value="CCU">CCU</option>
+                        <option value="MICU">MICU</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="shift">Shift <span class="required">*</span></label>
+                    <select id="shift" required>
+                        <option value="">Select Shift</option>
+                        <option value="DAY">DAY</option>
+                        <option value="NIGHT">NIGHT</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section handover-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Shift Handover Details</h2>
+                    <p>Complete both staff handover details.</p>
+                </div>
+                <span class="tag">MANDATORY</span>
+            </div>
+
+            <div class="handover-notice">
+                Both fields are compulsory. You cannot submit this checklist
+                without entering the names of the RT handing over and the RT
+                receiving the handover.
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="handoverTakenFrom">
+                        Handover Taken From <span class="required">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="handoverTakenFrom"
+                        placeholder="Enter outgoing RT name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="handoverGivenTo">
+                        Handover Given To <span class="required">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="handoverGivenTo"
+                        placeholder="Enter incoming RT name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Equipment Availability</h2>
+                    <p>Enter the present equipment count and total equipment count.</p>
+                </div>
+                <span class="tag">COUNT REQUIRED</span>
+            </div>
+
+            <div class="equipment-grid" id="equipmentGrid"></div>
+
+        </section>
+
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Notes & Observations</h2>
+                    <p>Record any equipment issues or maintenance requirements.</p>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="notes">Additional Notes</label>
+                <textarea
+                    id="notes"
+                    placeholder="Enter equipment shortage, damaged equipment, maintenance issues or other observations..."
+                ></textarea>
+            </div>
+
+        </section>
+
+        <section class="submit-area">
+
+            <div class="submit-info">
+                <h3>Final Checklist Submission</h3>
+                <p>
+                    Verify all equipment counts and mandatory handover details
+                    before submitting.
+                </p>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                SUBMIT MACHINERY CHECKLIST
+            </button>
+
+        </section>
+
+    </form>
+
+    <div class="footer">
+        Department of Respiratory Therapy | RT Log System
+    </div>
+
+</main>
+
+<script type="module">
+
+// ========================================
+// SUPABASE CONNECTION
+// ========================================
+
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL =
+"https://hzpysoebdqtmtrstodcq.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cHlzb2ViZHF0bXRyc3RvZGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4NDU0NDQsImV4cCI6MjA3OTQyMTQ0NH0.DG7UfBGC7Af12C09W31ayKDf6y-FB3ADOOqKrAjEAJw";
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+
+// ========================================
+// LOGIN CHECK
+// ========================================
+
+if (!localStorage.getItem("loggedIn")) {
+    window.location.replace("home.html");
+}
+
+
+// ========================================
+// EQUIPMENT LIST
+// ========================================
+
+const equipment = [
+    { key: "ventilator", name: "Ventilator" },
+    { key: "bipap", name: "BiPAP" },
+    { key: "hfnc", name: "HFNC" },
+    { key: "humidifier", name: "Humidifier" },
+    { key: "humidifier_cable", name: "Humidifier Cable" },
+    { key: "aerogen", name: "Aerogen" },
+    { key: "aerogen_cable", name: "Aerogen Cable" },
+    { key: "bronchoscopy", name: "Bronchoscopy" }
+];
+
+
+// ========================================
+// GENERATE EQUIPMENT CARDS
+// ========================================
+
+const equipmentGrid = document.getElementById("equipmentGrid");
+
+equipment.forEach(item => {
+
+    const card = document.createElement("div");
+
+    card.className = "equipment-card";
+
+    card.innerHTML = `
+        <div class="equipment-name">${item.name}</div>
+
+        <div class="count-grid">
+
+            <div>
+                <label for="${item.key}_present">Present Count</label>
+                <input
+                    type="number"
+                    id="${item.key}_present"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="Enter"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="${item.key}_total">Total Count</label>
+                <input
+                    type="number"
+                    id="${item.key}_total"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="Enter"
+                    required
+                >
+            </div>
+
+        </div>
+
+        <div class="availability">
+            <span class="availability-label">Availability</span>
+            <span class="availability-value" id="${item.key}_availability">— / —</span>
+        </div>
+    `;
+
+    equipmentGrid.appendChild(card);
+
+});
+
+
+// ========================================
+// LOCAL DATE
+// ========================================
+
+function getLocalDate() {
+
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
+
+const dateInput = document.getElementById("checkDate");
+
+dateInput.value = getLocalDate();
+
+
+// ========================================
+// LIVE AVAILABILITY
+// ========================================
+
+function updateAvailability(item) {
+
+    const presentInput =
+        document.getElementById(`${item.key}_present`);
+
+    const totalInput =
+        document.getElementById(`${item.key}_total`);
+
+    const display =
+        document.getElementById(`${item.key}_availability`);
+
+    const present = presentInput.value;
+    const total = totalInput.value;
+
+    display.classList.remove("error");
+
+    if (present === "" || total === "") {
+        display.textContent = "— / —";
+        return;
+    }
+
+    const p = Number(present);
+    const t = Number(total);
+
+    display.textContent = `${p} / ${t}`;
+
+    if (
+        !Number.isInteger(p) ||
+        !Number.isInteger(t) ||
+        p < 0 ||
+        t < 0 ||
+        p > t
+    ) {
+        display.classList.add("error");
+    }
+
+}
+
+equipment.forEach(item => {
+
+    document
+        .getElementById(`${item.key}_present`)
+        .addEventListener("input", () => updateAvailability(item));
+
+    document
+        .getElementById(`${item.key}_total`)
+        .addEventListener("input", () => updateAvailability(item));
+
+});
+
+
+// ========================================
+// MESSAGE DISPLAY
+// ========================================
+
+const messageBox = document.getElementById("messageBox");
+
+function showMessage(type, message) {
+
+    messageBox.className = `message ${type}`;
+
+    messageBox.textContent = message;
+
+    messageBox.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+function clearMessage() {
+
+    messageBox.className = "message";
+
+    messageBox.textContent = "";
+
+}
+
+
+// ========================================
+// VALIDATE TEXT FIELD
+// ========================================
+
+function validateText(id, errorMessage) {
+
+    const input = document.getElementById(id);
+
+    input.classList.remove("invalid");
+
+    if (!input.value.trim()) {
+
+        input.classList.add("invalid");
+
+        showMessage("error", errorMessage);
+
+        input.focus();
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+// ========================================
+// COMPLETE FORM VALIDATION
+// ========================================
+
+function validateForm() {
+
+    clearMessage();
+
+    document.querySelectorAll(".invalid").forEach(input => {
+        input.classList.remove("invalid");
+    });
+
+    if (!dateInput.value) {
+
+        showMessage("error", "Please select the checklist date.");
+
+        dateInput.classList.add("invalid");
+
+        dateInput.focus();
+
+        return false;
+
+    }
+
+    if (!validateText("rtName", "Please enter the RT name.")) {
+        return false;
+    }
+
+    const unit = document.getElementById("unit");
+
+    if (!unit.value) {
+
+        showMessage("error", "Please select the unit.");
+
+        unit.classList.add("invalid");
+
+        unit.focus();
+
+        return false;
+
+    }
+
+    const shift = document.getElementById("shift");
+
+    if (!shift.value) {
+
+        showMessage("error", "Please select the shift.");
+
+        shift.classList.add("invalid");
+
+        shift.focus();
+
+        return false;
+
+    }
+
+    if (!validateText(
+        "handoverTakenFrom",
+        "Handover Taken From is mandatory. Enter the outgoing RT name."
+    )) {
+        return false;
+    }
+
+    if (!validateText(
+        "handoverGivenTo",
+        "Handover Given To is mandatory. Enter the incoming RT name."
+    )) {
+        return false;
+    }
+
+    for (const item of equipment) {
+
+        const presentInput =
+            document.getElementById(`${item.key}_present`);
+
+        const totalInput =
+            document.getElementById(`${item.key}_total`);
+
+        const present = presentInput.value;
+        const total = totalInput.value;
+
+        if (present === "" || total === "") {
+
+            const missingInput =
+                present === "" ? presentInput : totalInput;
+
+            missingInput.classList.add("invalid");
+
+            showMessage(
+                "error",
+                `Please enter both counts for ${item.name}.`
+            );
+
+            missingInput.focus();
+
+            return false;
+
+        }
+
+        const p = Number(present);
+        const t = Number(total);
+
+        if (
+            !Number.isSafeInteger(p) ||
+            !Number.isSafeInteger(t) ||
+            p < 0 ||
+            t < 0
+        ) {
+
+            presentInput.classList.add("invalid");
+            totalInput.classList.add("invalid");
+
+            showMessage(
+                "error",
+                `${item.name}: Only non-negative whole numbers are allowed.`
+            );
+
+            presentInput.focus();
+
+            return false;
+
+        }
+
+        if (p > t) {
+
+            presentInput.classList.add("invalid");
+            totalInput.classList.add("invalid");
+
+            showMessage(
+                "error",
+                `${item.name}: Present Count cannot exceed Total Count.`
+            );
+
+            presentInput.focus();
+
+            return false;
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+// ========================================
+// PREPARE DATABASE RECORD
+// ========================================
+
+function createRecord() {
+
+    const record = {
+
+        check_date:
+            document.getElementById("checkDate").value,
+
+        rt_name:
+            document.getElementById("rtName").value.trim(),
+
+        unit:
+            document.getElementById("unit").value,
+
+        shift:
+            document.getElementById("shift").value,
+
+        handover_taken_from:
+            document.getElementById("handoverTakenFrom").value.trim(),
+
+        handover_given_to:
+            document.getElementById("handoverGivenTo").value.trim(),
+
+        notes:
+            document.getElementById("notes").value.trim() || null
+
+    };
+
+    equipment.forEach(item => {
+
+        record[`${item.key}_present`] =
+            Number(document.getElementById(`${item.key}_present`).value);
+
+        record[`${item.key}_total`] =
+            Number(document.getElementById(`${item.key}_total`).value);
+
+    });
+
+    return record;
+
+}
+
+
+// ========================================
+// SUBMIT FORM
+// ========================================
+
+const form = document.getElementById("machineryForm");
+
+const submitBtn = document.getElementById("submitBtn");
+
+let isSubmitting = false;
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (isSubmitting) {
+        return;
+    }
+
+    if (!validateForm()) {
+        return;
+    }
+
+    isSubmitting = true;
+
+    submitBtn.disabled = true;
+
+    submitBtn.textContent = "SUBMITTING...";
+
+    try {
+
+        const record = createRecord();
+
+        const { data, error } = await supabase
+            .from("rt_machinery_checks")
+            .insert([record])
+            .select("id")
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        console.log("Saved checklist:", data);
+
+        const savedDate = dateInput.value;
+
+        form.reset();
+
+        dateInput.value = savedDate;
+
+        equipment.forEach(item => {
+
+            const display =
+                document.getElementById(`${item.key}_availability`);
+
+            display.textContent = "— / —";
+
+            display.classList.remove("error");
+
+        });
+
+        showMessage(
+            "success",
+            "Machinery checklist submitted successfully. Your record has been saved."
+        );
+
+    } catch (error) {
+
+        console.error("Machinery checklist error:", error);
+
+        showMessage(
+            "error",
+            "Submission failed: " + (error.message || "Unknown database error")
+        );
+
+    } finally {
+
+        isSubmitting = false;
+
+        submitBtn.disabled = false;
+
+        submitBtn.textContent = "SUBMIT MACHINERY CHECKLIST";
+
+    }
+
+});
+
+
+// ========================================
+// LOGOUT
+// ========================================
+
+document.getElementById("logoutBtn").addEventListener("click", function(event) {
+
+    event.preventDefault();
+
+    localStorage.removeItem("loggedIn");
+
+    window.location.href = "home.html";
+
+});
+
+
+// ========================================
+// CLEAR INVALID STATE
+// ========================================
+
+document.querySelectorAll("input, select, textarea").forEach(input => {
+
+    input.addEventListener("input", function() {
+        this.classList.remove("invalid");
+    });
+
+    input.addEventListener("change", function() {
+        this.classList.remove("invalid");
+    });
+
+});
+
+</script>
+
+</body>
+</html>
