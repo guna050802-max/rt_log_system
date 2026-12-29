@@ -1,130 +1,580 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RT User Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RT Department Dashboard</title>
 
 <style>
- body {
+* {
     margin: 0;
-    font-family: Arial, sans-serif;
-    color: white;
-    text-align: center;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    background: url('assets/bg.png');
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(3, 15, 35, 0.94),
+            rgba(5, 35, 65, 0.88),
+            rgba(0, 65, 95, 0.82)
+        ),
+        url("assets/bg.png");
+
     background-size: cover;
     background-position: center;
-    background-repeat: no-repeat;
     background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+/* Main page */
+
+.page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px 20px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Logo */
+
+.logo {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    margin-bottom: 18px;
+
+    filter: drop-shadow(
+        0 5px 15px rgba(0, 180, 255, 0.25)
+    );
 }
 
 /* Header */
+
 .header {
-    padding: 30px 10px;
-    font-size: 22px;
-    font-weight: bold;
-}
-
-/* Container */
- .container {
-    max-width: 500px;
-    margin: auto;
-    padding: 20px;
-}
-
-/* Buttons */
- .btn {
+    text-align: center;
+    margin-bottom: 35px;
     width: 100%;
-    margin: 15px 0;
-    padding: 22px;
+}
 
-    font-size: 24px;
-    font-weight: bold;
+.header h1 {
+    font-size: clamp(23px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+}
 
-    border: none;
+.header p {
+    color: #a9d9ef;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* Dashboard container */
+
+.dashboard {
+    width: 100%;
+    max-width: 850px;
+    padding: 30px;
+
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 25px;
+
+    background: rgba(255,255,255,0.075);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+/* Section title */
+
+.section-title {
+    font-size: 13px;
+    color: #8fdcff;
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+/* Navigation grid */
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Navigation cards */
+
+.menu-card {
+    position: relative;
+    min-width: 0;
+    min-height: 155px;
+    padding: 25px 22px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    text-align: left;
+
+    border: 1px solid rgba(255,255,255,0.15);
     border-radius: 18px;
 
     color: white;
+    background: rgba(10,65,105,0.55);
 
-    background: rgba(0, 60, 150, 0.65);
-    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
 
-    box-shadow: 0 0 20px rgba(0,180,255,0.4);
+    font-family: inherit;
+}
+
+.menu-card::before {
+    content: "";
+    position: absolute;
+
+    width: 110px;
+    height: 110px;
+
+    right: -35px;
+    top: -35px;
+
+    border-radius: 50%;
+    background: rgba(60,190,255,0.10);
+
+    transition: 0.3s;
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+
+    border-color: rgba(80,210,255,0.7);
+
+    background: rgba(12,90,140,0.75);
+
+    box-shadow: 0 12px 30px rgba(0,170,255,0.18);
+}
+
+.menu-card:hover::before {
+    transform: scale(1.5);
+}
+
+.menu-card:focus-visible,
+.admin-card:focus-visible {
+    outline: 3px solid #8cddff;
+    outline-offset: 4px;
+}
+
+.menu-card h2 {
+    position: relative;
+    z-index: 1;
+
+    font-size: 19px;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+
+    margin-bottom: 10px;
+}
+
+.menu-card p {
+    position: relative;
+    z-index: 1;
+
+    font-size: 13px;
+    line-height: 1.5;
+
+    color: #c4e6f5;
+}
+
+.arrow {
+    position: absolute;
+    right: 20px;
+    bottom: 17px;
+
+    font-size: 22px;
+    color: #8cddff;
+
+    transition: 0.3s;
+}
+
+.menu-card:hover .arrow {
+    transform: translateX(5px);
+}
+
+/* Administration */
+
+.admin-card {
+    margin-top: 22px;
+
+    min-height: 85px;
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px 25px;
+
+    border-radius: 17px;
+    border: 1px solid rgba(190,150,255,0.35);
+
+    color: white;
+    background: rgba(65,35,110,0.48);
 
     cursor: pointer;
     transition: 0.3s;
-}
-.btn:hover {
-    transform: scale(1.05);
+
+    text-align: left;
+    font-family: inherit;
 }
 
-/* Admin Button */
- .admin {
-    background: rgba(120,0,255,0.7);
-    color: white;
+.admin-card:hover {
+    background: rgba(90,45,145,0.7);
+    transform: translateY(-3px);
+}
+
+.admin-card h2 {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.admin-card p {
+    font-size: 12px;
+    color: #d8c5ff;
+}
+
+.admin-arrow {
+    font-size: 24px;
+    color: #d6b8ff;
+    transition: 0.3s;
+}
+
+.admin-card:hover .admin-arrow {
+    transform: translateX(5px);
 }
 
 /* Footer */
- .footer {
-    margin-top: 15px;
+
+.footer {
+    text-align: center;
+
+    margin-top: auto;
+    padding-top: 35px;
+
+    color: rgba(220,240,255,0.65);
+
     font-size: 12px;
-    opacity: 0.8;
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+}
+
+.footer strong {
+    color: #9bdfff;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+    .page {
+        padding: 25px 12px 18px;
+    }
+
+    .logo {
+        width: 125px;
+        height: 125px;
+        margin-bottom: 15px;
+    }
+
+    .header {
+        margin-bottom: 25px;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .header p {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+
+    .dashboard {
+        padding: 18px 12px;
+        border-radius: 20px;
+    }
+
+    /* Keep same two-column layout on mobile */
+
+    .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .menu-card {
+        min-height: 145px;
+        padding: 16px 12px;
+        border-radius: 15px;
+    }
+
+    .menu-card h2 {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+        margin-bottom: 8px;
+    }
+
+    .menu-card p {
+        font-size: 11px;
+        line-height: 1.45;
+    }
+
+    .arrow {
+        right: 12px;
+        bottom: 10px;
+        font-size: 19px;
+    }
+
+    .admin-card {
+        margin-top: 15px;
+        min-height: 75px;
+        padding: 16px;
+    }
+
+    .admin-card h2 {
+        font-size: 15px;
+    }
+
+    .admin-card p {
+        font-size: 11px;
+    }
+
+    .footer {
+        padding-top: 25px;
+        font-size: 11px;
+    }
+}
+
+/* Extra small mobile screens */
+
+@media (max-width: 350px) {
+
+    .menu-grid {
+        gap: 8px;
+    }
+
+    .menu-card {
+        padding: 12px 9px;
+    }
+
+    .menu-card h2 {
+        font-size: 13px;
+    }
+
+    .menu-card p {
+        font-size: 10px;
+    }
+}
+
+/* Reduce motion when requested */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
 }
 </style>
 </head>
 
 <body>
-<div style="text-align:center; margin-top:20px;">
-     <img src="assets/logo.png" style="width:180px;">
+
+<div class="page">
+
+    <!-- Department Logo -->
+
+    <img
+        src="assets/logo.png"
+        alt="Respiratory Therapy Department Logo"
+        class="logo"
+    >
+
+    <!-- Department Header -->
+
+    <header class="header">
+
+        <h1>
+            Department of Respiratory Therapy
+        </h1>
+
+        <p>
+            Critical Care Management Portal
+        </p>
+
+    </header>
+
+    <!-- Dashboard -->
+
+    <main class="dashboard">
+
+        <div class="section-title">
+            Department Services
+        </div>
+
+        <div class="menu-grid">
+
+            <!-- RT LOG -->
+
+            <button
+                type="button"
+                class="menu-card"
+                onclick="goToRTLog()"
+            >
+
+                <h2>RT LOG</h2>
+
+                <p>
+                    Daily respiratory therapy activity
+                    and service documentation.
+                </p>
+
+                <span class="arrow">→</span>
+
+            </button>
+
+            <!-- MACHINERY CHECKLIST -->
+
+            <button
+                type="button"
+                class="menu-card"
+                onclick="goToMachinery()"
+            >
+
+                <h2>MACHINERY CHECKLIST</h2>
+
+                <p>
+                    Equipment availability, shift handover
+                    and inventory monitoring.
+                </p>
+
+                <span class="arrow">→</span>
+
+            </button>
+
+            <!-- VIEW DASHBOARD -->
+
+            <button
+                type="button"
+                class="menu-card"
+                onclick="goToViewDashboard()"
+            >
+
+                <h2>VIEW DASHBOARD</h2>
+
+                <p>
+                    Review department records and
+                    submitted activity reports.
+                </p>
+
+                <span class="arrow">→</span>
+
+            </button>
+
+        </div>
+
+        <!-- ADMINISTRATION -->
+
+        <button
+            type="button"
+            class="admin-card"
+            onclick="adminAccess()"
+        >
+
+            <div>
+
+                <h2>ADMINISTRATION</h2>
+
+                <p>
+                    Restricted access for authorised administrators.
+                </p>
+
+            </div>
+
+            <span class="admin-arrow">→</span>
+
+        </button>
+
+    </main>
+
+    <!-- Footer -->
+
+    <footer class="footer">
+
+        Designed &amp; Developed by
+        <strong>Gunalan M.M</strong>
+
+        <br>
+
+        Department of Respiratory Therapy
+
+    </footer>
+
 </div>
-<div class="header">
-    Department of Respiratory Therapy
-</div>
 
-<div class="container">
-
-    <button class="btn" onclick="goToRTLog()">
-         RT LOG
-    </button>
-
-    <button class="btn" onclick="goToMachinery()">
-    MACHINERY CHECKLIST
-</button>
- 
- <button class="btn" onclick="goToViewDashboard()">
-         VIEW DASHBOARD
-    </button>
-
-    <button class="btn admin" onclick="adminAccess()">
-         ADMIN
-    </button>
-
-</div>
-
-<div class="footer"> 
-    Designed & Developed by Gunalan M.M
-</div>
+<!-- Navigation Functions -->
 
 <script>
 
+"use strict";
+
 // RT LOG PAGE
+
 function goToRTLog() {
     window.location.href = "rtlog.html";
 }
 
-// USER VIEW DASHBOARD
-function goToViewDashboard() {
-    window.location.href = "view-dashboard.html";
-}
-// MACHINERY CHECKLIST
+// MACHINERY CHECKLIST PAGE
+
 function goToMachinery() {
     window.location.href = "machinery-checklist.html";
 }
-// ADMIN LOGIN
+
+// VIEW DASHBOARD PAGE
+
+function goToViewDashboard() {
+    window.location.href = "view-dashboard.html";
+}
+
+// ADMIN ACCESS PAGE
+
 function adminAccess() {
     window.location.href = "admin-access.html";
 }
 
 </script>
+
 </body>
 </html>
