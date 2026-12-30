@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -718,6 +717,27 @@ body::after {
 
             </button>
 
+            <!-- MICU CUPBOARD CHECKLIST -->
+
+            <button
+                type="button"
+                class="menu-card"
+                onclick="goToMICUCupboard()"
+            >
+
+                <span class="card-number">04 / INVENTORY</span>
+
+                <h2>MICU CUPBOARD CHECKLIST</h2>
+
+                <p>
+                    Monitor cupboard stock, available quantities
+                    and inventory shortages.
+                </p>
+
+                <span class="arrow" aria-hidden="true">→</span>
+
+            </button>
+
         </div>
 
         <!-- Administration -->
@@ -778,6 +798,10 @@ function goToMachinery() {
 
 function goToViewDashboard() {
     window.location.href = "view-dashboard.html";
+}
+
+function goToMICUCupboard() {
+    window.location.href = "micu-cupboard-checklist.html";
 }
 
 function adminAccess() {
