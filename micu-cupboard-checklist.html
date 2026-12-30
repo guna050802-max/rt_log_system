@@ -1,0 +1,972 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MICU Cupboard Checklist</title>
+
+<style>
+:root {
+    --navy: #071522;
+    --navy-light: #12364b;
+    --cyan: #43d9ed;
+    --teal: #39cbb4;
+    --text: #172b3a;
+    --muted: #647887;
+    --border: #e1e8ee;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background: #f1f5f8;
+    min-height: 100vh;
+    padding: 30px 14px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* DARK TITLE CARD */
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+    padding: 32px 20px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    border: 1px solid rgba(67,217,237,.25);
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.15);
+}
+
+.header h1 {
+    color: #ffffff;
+    font-size: clamp(23px,4vw,32px);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.header p {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 2.3px;
+    font-weight: 600;
+}
+
+.brand-line {
+    width: 55px;
+    height: 3px;
+    border-radius: 10px;
+    background: linear-gradient(90deg,var(--cyan),var(--teal));
+    margin: 16px auto 0;
+}
+
+/* WHITE CONTENT CARDS */
+
+.panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 19px;
+    box-shadow: 0 8px 25px rgba(15,35,50,.06);
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #123b50;
+    margin-bottom: 21px;
+}
+
+/* FORM */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+}
+
+.field {
+    min-width: 0;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #536878;
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px solid #d8e1e8;
+    background: #f8fafc;
+    color: #172b3a;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #1ca8bd;
+    box-shadow: 0 0 0 3px rgba(67,217,237,.13);
+}
+
+input:disabled, select:disabled, textarea:disabled {
+    opacity: .75;
+}
+
+.fixed-unit {
+    background: #e8f8f5;
+    border-color: #b9e8dc;
+    color: #087e70;
+    font-weight: 700;
+}
+
+/* INVENTORY */
+
+.inventory-info {
+    color: #647887;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: -8px 0 18px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e1e8ee;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 580px;
+}
+
+thead {
+    background: #eaf2f6;
+}
+
+th {
+    padding: 15px 12px;
+    text-align: left;
+    color: #173d52;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #e8edf1;
+    font-size: 13px;
+    color: #243c4b;
+}
+
+tbody tr {
+    background: #ffffff;
+    transition: background .2s;
+}
+
+tbody tr:hover {
+    background: #f0f9fb;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.item-number {
+    color: #128d86;
+    font-weight: 700;
+    width: 40px;
+}
+
+.stock {
+    color: #12667b;
+    font-weight: 650;
+}
+
+.available-input {
+    width: 90px;
+    padding: 10px;
+    background: #f8fafc;
+}
+
+.shortage {
+    color: #d97706;
+    font-weight: 700;
+}
+
+.shortage.zero {
+    color: #07865d;
+}
+
+/* NOTES */
+
+.notes {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* BUTTONS */
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 21px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: .25s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.submit-btn {
+    color: #06202b;
+    background: linear-gradient(110deg,#43d9ed,#39cbb4);
+    box-shadow: 0 7px 20px rgba(57,203,180,.12);
+}
+
+.submit-btn:hover {
+    box-shadow: 0 10px 25px rgba(57,203,180,.22);
+}
+
+.whatsapp-btn {
+    color: #ffffff;
+    background: #168c61;
+}
+
+.whatsapp-btn:hover {
+    background: #20a873;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* STATUS */
+
+.status {
+    display: none;
+    padding: 15px;
+    margin-top: 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.success {
+    display: block;
+    color: #087b52;
+    background: #e8f8f0;
+    border: 1px solid #b9e8d0;
+}
+
+.error {
+    display: block;
+    color: #bd3737;
+    background: #fff0f0;
+    border: 1px solid #f1c6c6;
+}
+
+.timestamp {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 20px;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    color: #647887;
+    font-size: 11px;
+    margin-top: 25px;
+    line-height: 1.8;
+}
+
+/* MOBILE */
+
+@media(max-width:600px) {
+
+    body {
+        padding: 20px 10px;
+    }
+
+    .header {
+        padding: 26px 14px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .header p {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    .panel {
+        padding: 19px 13px;
+        border-radius: 15px;
+    }
+
+    .section-title {
+        font-size: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .button-row {
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .timestamp {
+        text-align: left;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- DARK TITLE CARD -->
+
+<header class="header">
+
+    <h1>MICU Cupboard Checklist</h1>
+
+    <p>RESPIRATORY THERAPY DEPARTMENT</p>
+
+    <div class="brand-line"></div>
+
+</header>
+
+<form id="checklistForm">
+
+<!-- SHIFT INFORMATION -->
+
+<section class="panel">
+
+    <h2 class="section-title">Shift Information</h2>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label for="checkDate">Date *</label>
+            <input type="date" id="checkDate" required>
+        </div>
+
+        <div class="field">
+            <label for="rtName">RT Name *</label>
+            <input type="text" id="rtName"
+                   placeholder="Enter RT name" required>
+        </div>
+
+        <div class="field">
+            <label>Unit</label>
+            <input class="fixed-unit" value="MICU" readonly>
+        </div>
+
+        <div class="field">
+            <label for="shift">Shift *</label>
+            <select id="shift" required>
+                <option value="">Select Shift</option>
+                <option value="DAY">DAY</option>
+                <option value="NIGHT">NIGHT</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="takenFrom">Handover Taken From *</label>
+            <input type="text" id="takenFrom"
+                   placeholder="RT name" required>
+        </div>
+
+        <div class="field">
+            <label for="givenTo">Handover Given To *</label>
+            <input type="text" id="givenTo"
+                   placeholder="RT name" required>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- INVENTORY -->
+
+<section class="panel">
+
+    <h2 class="section-title">Inventory Availability</h2>
+
+    <p class="inventory-info">
+        Enter the available quantity for each item.
+        Enter 0 if the item is unavailable.
+        Shortage will be calculated automatically.
+    </p>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Equipment / Consumable</th>
+                    <th>Standard</th>
+                    <th>Available *</th>
+                    <th>Shortage</th>
+                </tr>
+            </thead>
+
+            <tbody id="inventoryBody"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- NOTES AND SUBMISSION -->
+
+<section class="panel">
+
+    <h2 class="section-title">Additional Notes</h2>
+
+    <div class="field">
+
+        <label for="notes">Notes (Optional)</label>
+
+        <textarea
+            id="notes"
+            class="notes"
+            placeholder="Enter remarks or issues..."
+        ></textarea>
+
+    </div>
+
+    <div class="button-row">
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+            Submit Checklist
+        </button>
+
+        <button
+            type="button"
+            class="whatsapp-btn"
+            id="whatsappBtn"
+            hidden
+        >
+            Share to WhatsApp
+        </button>
+
+    </div>
+
+    <div id="status" class="status"
+         role="status" aria-live="polite"></div>
+
+    <div class="timestamp" id="timestamp"></div>
+
+</section>
+
+</form>
+
+<footer class="footer">
+    Department of Respiratory Therapy<br>
+    MICU Equipment &amp; Consumable Monitoring
+</footer>
+
+</div>
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL = "https://hzpysoebdqtmtrstodcq.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cHlzb2ViZHF0bXRyc3RvZGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4NDU0NDQsImV4cCI6MjA3OTQyMTQ0NH0.DG7UfBGC7Af12C09W31ayKDf6y-FB3ADOOqKrAjEAJw";
+
+const TABLE_NAME = "micu_cupboard_checks";
+
+const supabaseReady =
+    SUPABASE_URL.startsWith("https://") &&
+    SUPABASE_KEY !== "YOUR_SUPABASE_ANON_KEY" &&
+    SUPABASE_KEY.trim() !== "";
+
+const db = supabaseReady
+    ? window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    )
+    : null;
+
+
+/* FIXED MICU STANDARD INVENTORY */
+
+const inventory = [
+    ["High flow Circuit", 4],
+    ["Suction Set", 2],
+    ["Highflow N cannula", 3],
+    ["High flow T Interface", 2],
+    ["Catheter Mount", 2],
+    ["Vent Neb Connector", 4],
+    ["Bain Circuit", 2],
+    ["AMBU Bag and Mask", 4],
+    ["BIPAP Circuit", 5],
+    ["PM line", 5],
+    ["HME Filter", 5],
+    ["T HME", 5],
+    ["Vent Circuit", 2],
+    ["RT950", 0],
+    ["Closed suction kit", 5],
+    ["ETCO2 Water trap", 5],
+    ["Sterile Water", 5],
+    ["Micro pore", 2],
+    ["DuraPore", 2],
+    ["Lignocaine Gel", 2],
+    ["O2 FM", 4],
+    ["Neb Mask", 4],
+    ["LMA 3", 1],
+    ["LMA 4", 1],
+    ["LMA 5", 1],
+    ["OP Airway 2", 2],
+    ["OP Airway 3", 2],
+    ["NP Airway 6.5", 1],
+    ["NP Airway 7", 1],
+    ["ET Tube 7", 1],
+    ["ET Tube 7.5", 1],
+    ["ET Tube 8", 1],
+    ["Non vented NIV Mask", 5],
+    ["Bougie", 5],
+    ["NRBM", 2],
+    ["TT 6.5", 2],
+    ["TT 7.0", 2],
+    ["TT 8.0", 2],
+    ["TT 8.5", 2],
+    ["Nasal Prongs", 2],
+    ["ET Tie", 2]
+];
+
+
+/* GENERATE INVENTORY TABLE */
+
+const inventoryBody =
+    document.getElementById("inventoryBody");
+
+inventory.forEach((item, index) => {
+
+    const [name, standard] = item;
+
+    const row = document.createElement("tr");
+
+    const numberCell = document.createElement("td");
+    numberCell.className = "item-number";
+    numberCell.textContent = index + 1;
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = name;
+
+    const standardCell = document.createElement("td");
+    standardCell.className = "stock";
+    standardCell.textContent = standard;
+
+    const availableCell = document.createElement("td");
+
+    const availableInput = document.createElement("input");
+    availableInput.type = "number";
+    availableInput.className = "available-input";
+    availableInput.min = "0";
+    availableInput.step = "1";
+    availableInput.inputMode = "numeric";
+    availableInput.required = true;
+    availableInput.placeholder = "0";
+    availableInput.setAttribute(
+        "aria-label",
+        "Available quantity for " + name
+    );
+
+    availableCell.appendChild(availableInput);
+
+    const shortageCell = document.createElement("td");
+    shortageCell.className = "shortage zero";
+    shortageCell.textContent = "-";
+
+    availableInput.addEventListener("input", () => {
+
+        const value = availableInput.value;
+
+        if (
+            value === "" ||
+            !Number.isInteger(Number(value)) ||
+            Number(value) < 0
+        ) {
+            shortageCell.textContent = "-";
+            shortageCell.className = "shortage";
+            return;
+        }
+
+        const shortage = Math.max(
+            0,
+            standard - Number(value)
+        );
+
+        shortageCell.textContent = shortage;
+
+        shortageCell.className =
+            shortage === 0
+                ? "shortage zero"
+                : "shortage";
+    });
+
+    row.append(
+        numberCell,
+        nameCell,
+        standardCell,
+        availableCell,
+        shortageCell
+    );
+
+    inventoryBody.appendChild(row);
+});
+
+
+/* DEFAULT DATE */
+
+const today = new Date();
+
+document.getElementById("checkDate").value = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+].join("-");
+
+
+/* COLLECT INVENTORY DATA */
+
+function getInventoryData() {
+
+    return inventory.map((item, index) => {
+
+        const input =
+            inventoryBody.rows[index]
+                .querySelector(".available-input");
+
+        const standard = item[1];
+        const available = Number(input.value);
+
+        return {
+            item: item[0],
+            standard_stock: standard,
+            available_stock: available,
+            shortage: Math.max(
+                0,
+                standard - available
+            )
+        };
+    });
+}
+
+
+/* VALIDATION */
+
+function validateChecklist() {
+
+    const fields = [
+        "checkDate",
+        "rtName",
+        "shift",
+        "takenFrom",
+        "givenTo"
+    ];
+
+    for (const id of fields) {
+
+        const element = document.getElementById(id);
+
+        if (!element.value.trim()) {
+            element.focus();
+            return "Please complete all mandatory shift information.";
+        }
+    }
+
+    const quantities =
+        inventoryBody.querySelectorAll(".available-input");
+
+    for (const input of quantities) {
+
+        if (
+            input.value === "" ||
+            !Number.isInteger(Number(input.value)) ||
+            Number(input.value) < 0
+        ) {
+            input.focus();
+
+            return "Please enter a valid available quantity for all 41 items. Enter 0 if unavailable.";
+        }
+    }
+
+    return null;
+}
+
+
+/* WHATSAPP REPORT */
+
+let submittedReport = "";
+let submittedSuccessfully = false;
+
+function generateWhatsAppReport(data) {
+
+    let report =
+`MICU CUPBOARD CHECKLIST
+RESPIRATORY THERAPY DEPARTMENT
+
+Date: ${data.check_date}
+RT Name: ${data.rt_name}
+Unit: ${data.unit}
+Shift: ${data.shift}
+
+Handover Taken From: ${data.handover_taken_from}
+Handover Given To: ${data.handover_given_to}
+
+INVENTORY DETAILS
+`;
+
+    data.inventory.forEach((item, index) => {
+
+        report +=
+`${index + 1}. ${item.item}
+Standard: ${item.standard_stock}
+Available: ${item.available_stock}
+Shortage: ${item.shortage}
+
+`;
+    });
+
+    const shortageItems = data.inventory.filter(
+        item => item.shortage > 0
+    );
+
+    report +=
+`SHORTAGE SUMMARY
+Total items with shortage: ${shortageItems.length}
+
+`;
+
+    if (shortageItems.length > 0) {
+
+        shortageItems.forEach(item => {
+
+            report +=
+`${item.item}: Shortage ${item.shortage}\n`;
+        });
+
+    } else {
+
+        report += "No inventory shortages.\n";
+    }
+
+    report +=
+`
+Notes: ${data.notes || "Nil"}
+
+Submitted: ${
+    new Date(data.submitted_at).toLocaleString("en-IN")
+}
+`;
+
+    return report;
+}
+
+
+/* SUBMIT CHECKLIST */
+
+const form =
+    document.getElementById("checklistForm");
+
+const submitBtn =
+    document.getElementById("submitBtn");
+
+const whatsappBtn =
+    document.getElementById("whatsappBtn");
+
+const statusBox =
+    document.getElementById("status");
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (submittedSuccessfully) return;
+
+    statusBox.className = "status";
+    statusBox.textContent = "";
+
+    const validationError = validateChecklist();
+
+    if (validationError) {
+
+        statusBox.textContent = validationError;
+        statusBox.className = "status error";
+        return;
+    }
+
+    if (!db) {
+
+        statusBox.textContent =
+            "Database configuration is missing. Please enter your current Supabase URL and anon/publishable key.";
+
+        statusBox.className = "status error";
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
+
+    const data = {
+
+        check_date:
+            document.getElementById("checkDate").value,
+
+        rt_name:
+            document.getElementById("rtName").value.trim(),
+
+        unit: "MICU",
+
+        shift:
+            document.getElementById("shift").value,
+
+        handover_taken_from:
+            document.getElementById("takenFrom").value.trim(),
+
+        handover_given_to:
+            document.getElementById("givenTo").value.trim(),
+
+        inventory: getInventoryData(),
+
+        notes:
+            document.getElementById("notes").value.trim(),
+
+        submitted_at: new Date().toISOString()
+    };
+
+    try {
+
+        const { error } = await db
+            .from(TABLE_NAME)
+            .insert([data]);
+
+        if (error) throw error;
+
+        submittedSuccessfully = true;
+
+        submittedReport = generateWhatsAppReport(data);
+
+        form.querySelectorAll("input,select,textarea")
+            .forEach(element => {
+                element.disabled = true;
+            });
+
+        submitBtn.disabled = true;
+
+        submitBtn.textContent = "Submitted Successfully";
+
+        statusBox.textContent =
+            "Submitted Successfully! Your MICU checklist has been saved.";
+
+        statusBox.className = "status success";
+
+        whatsappBtn.hidden = false;
+
+        document.getElementById("timestamp").textContent =
+            "Submission Time: " +
+            new Date(data.submitted_at).toLocaleString("en-IN");
+
+    } catch (error) {
+
+        console.error("Submission error:", error);
+
+        statusBox.textContent =
+            "Submission failed: " +
+            (error.message || "Please try again.");
+
+        statusBox.className = "status error";
+
+        submitBtn.disabled = false;
+
+        submitBtn.textContent = "Submit Checklist";
+    }
+});
+
+
+/* SEPARATE WHATSAPP SHARE BUTTON */
+
+whatsappBtn.addEventListener("click", () => {
+
+    if (!submittedSuccessfully || !submittedReport) {
+        return;
+    }
+
+    const url =
+        "https://wa.me/?text=" +
+        encodeURIComponent(submittedReport);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+});
+
+</script>
+
+</body>
+</html>
